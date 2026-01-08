@@ -1,19 +1,118 @@
----
-import Layout from '../layouts/Layout.astro';
-import Markdown from '../components/Markdown.astro';
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carl-bot Admin Cheat Sheet</title>
+<style>
+:root {
+    --bg:#0f172a; --card:#020617; --border:#1e293b; --text:#e5e7eb;
+    --muted:#94a3b8; --accent:#38bdf8; --admin:#f87171; --mod:#facc15; --user:#4ade80;
+}
+body{background:var(--bg);color:var(--text);font-family:sans-serif;padding:20px;}
+h1{text-align:center;color:var(--accent);}
+.legend span{margin-right:15px;font-weight:bold;}
+input[type="text"]{width:100%;padding:8px;margin-bottom:15px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);}
+table{width:100%;border-collapse:collapse;margin-bottom:30px;}
+th, td{padding:10px;border-bottom:1px solid var(--border);text-align:left;}
+th{background:var(--card);color:var(--muted);font-size:0.9rem;text-transform:uppercase;}
+code{background:#020617;padding:2px 6px;border-radius:4px;color:var(--accent);}
+.admin{color:var(--admin);font-weight:bold;}
+.mod{color:var(--mod);font-weight:bold;}
+.user{color:var(--user);font-weight:bold;}
+footer{text-align:center;color:var(--muted);margin-top:30px;}
+</style>
+</head>
+<body>
 
-const explainer = `
-An Astro website can go way beyond static pages - on the right platform.
+<h1>🛡️ Carl-bot Admin Cheat Sheet</h1>
+<p class="legend">
+    <span class="admin">👑 Admin</span>
+    <span class="mod">🛡️ Mod</span>
+    <span class="user">👤 User</span>
+    ⚙️ = Dashboard
+</p>
 
-Netlify supports not only [Streaming SSR](https://docs.astro.build/en/guides/server-side-rendering/#html-streaming) and fast [Edge Middleware](https://docs.astro.build/en/guides/middleware/), but also [on-demand revalidation](https://www.netlify.com/blog/cache-tags-and-purge-api-on-netlify/) and [stale-while-revalidate](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/). 
-Any page or data can be rebuilt only when needed, without site visitors ever getting a performance hit.
-`;
----
+<input type="text" id="search" placeholder="Suche nach Command..." onkeyup="filterTable()">
 
-<Layout title="Welcome to Astro.">
-    <h1 class="mb-10">Netlify Platform Starter for Astro</h1>
-    <Markdown content={explainer} class="mb-10 text-lg" />
-    <p>
-        <a href="https://docs.netlify.com/frameworks/astro/" class="btn btn-lg sm:min-w-64">Read the Docs</a>
-    </p>
-</Layout>
+<table id="cheatsheet">
+<thead><tr><th>Command</th><th>Beschreibung</th><th>Rolle</th></tr></thead>
+<tbody>
+
+<!-- System & Setup -->
+<tr><td><code>!help</code></td><td>Alle Commands anzeigen</td><td class="user">👤</td></tr>
+<tr><td><code>!help &lt;cmd&gt;</code></td><td>Hilfe zu einem Command</td><td class="user">👤</td></tr>
+<tr><td><code>!ping</code></td><td>Bot-Antwortzeit prüfen</td><td class="user">👤</td></tr>
+<tr><td><code>!stats</code></td><td>Bot-Status</td><td class="admin">👑</td></tr>
+<tr><td><code>!prefix &lt;neu&gt;</code></td><td>Prefix ändern</td><td class="admin">👑</td></tr>
+<tr><td><code>/about</code></td><td>Infos über den Bot</td><td class="user">👤</td></tr>
+
+<!-- Moderation -->
+<tr><td><code>/warn @user [reason]</code></td><td>Verwarnung vergeben</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/warnings @user</code></td><td>Verwarnungen anzeigen</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/mute @user [duration]</code></td><td>Timeout setzen</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/unmute @user</code></td><td>Timeout aufheben</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/kick @user</code></td><td>User kicken</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/ban @user [reason]</code></td><td>User bannen</td><td class="admin">👑</td></tr>
+<tr><td><code>/unban &lt;ID&gt;</code></td><td>Bann aufheben</td><td class="admin">👑</td></tr>
+<tr><td><code>/purge &lt;n&gt;</code></td><td>Nachrichten löschen</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/slowmode &lt;s&gt;</code></td><td>Slowmode setzen</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/lock</code></td><td>Channel sperren</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/unlock</code></td><td>Channel entsperren</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/nuke</code></td><td>Channel reset</td><td class="admin">👑</td></tr>
+
+<!-- Automod -->
+<tr><td><code>/automod server</code></td><td>Automod aktivieren</td><td class="admin">👑</td></tr>
+<tr><td><code>/automod whitelist roles_or_channels</code></td><td>Whitelist festlegen</td><td class="admin">👑</td></tr>
+<tr><td><code>/automod media channels</code></td><td>Medienkanäle definieren</td><td class="admin">👑</td></tr>
+
+<!-- Autoresponse -->
+<tr><td><code>/autoresponse create &lt;trigger&gt; &lt;response&gt;</code></td><td>Auto-Antwort erstellen</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/autoresponse remove &lt;trigger&gt;</code></td><td>Auto-Antwort löschen</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/autoresponse list</code></td><td>Alle Auto-Antworten anzeigen</td><td class="mod">🛡️</td></tr>
+
+<!-- Autorole -->
+<tr><td><code>/autorole add role</code></td><td>Auto-Rollen hinzufügen</td><td class="admin">👑</td></tr>
+<tr><td><code>/autorole remove role</code></td><td>Auto-Rollen entfernen</td><td class="admin">👑</td></tr>
+
+<!-- Reaction Roles -->
+<tr><td><code>/reactionrole setup</code></td><td>Reaction Role Setup</td><td class="admin">👑</td></tr>
+<tr><td><code>/reactionrole add &lt;msgID&gt; &lt;emoji&gt; &lt;role&gt;</code></td><td>Rolle per Emoji hinzufügen</td><td class="admin">👑</td></tr>
+
+<!-- Leveling -->
+<tr><td><code>/level</code></td><td>Eigenes Level anzeigen</td><td class="user">👤</td></tr>
+<tr><td><code>/level leaderboard</code></td><td>Level-Rangliste</td><td class="user">👤</td></tr>
+
+<!-- Starboard -->
+<tr><td><code>/starboard add &lt;channel&gt; &lt;count&gt;</code></td><td>Starboard aktivieren</td><td class="admin">👑</td></tr>
+
+<!-- Utility / Info -->
+<tr><td><code>/whois @user</code></td><td>User-Details anzeigen</td><td class="mod">🛡️</td></tr>
+<tr><td><code>/avatar @user</code></td><td>Avatar anzeigen</td><td class="user">👤</td></tr>
+<tr><td><code>/serverinfo</code></td><td>Server-Info</td><td class="admin">👑</td></tr>
+<tr><td><code>/userinfo @user</code></td><td>User-Info</td><td class="mod">🛡️</td></tr>
+
+<!-- Fun & Text Tools -->
+<tr><td><code>/fun pick &lt;choices&gt;</code></td><td>Wahl treffen</td><td class="user">👤</td></tr>
+<tr><td><code>/fun coinflip</code></td><td>Münzwurf</td><td class="user">👤</td></tr>
+<tr><td><code>/fun 8ball &lt;question&gt;</code></td><td>Magic 8 Ball</td><td class="user">👤</td></tr>
+
+</tbody>
+</table>
+
+<footer>Carl-bot Admin Cheat Sheet · Stand 2026</footer>
+
+<script>
+function filterTable() {
+    const input = document.getElementById("search").value.toLowerCase();
+    const rows = document.querySelectorAll("#cheatsheet tbody tr");
+    rows.forEach(row => {
+        const command = row.cells[0].innerText.toLowerCase();
+        const desc = row.cells[1].innerText.toLowerCase();
+        row.style.display = (command.includes(input) || desc.includes(input)) ? "" : "none";
+    });
+}
+</script>
+
+</body>
+</html>
