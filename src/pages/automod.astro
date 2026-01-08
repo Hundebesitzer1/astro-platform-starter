@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carl-bot Automod Guide</title>
+<style>
+:root {
+    --bg:#0f172a; --card:#020617; --border:#1e293b; --text:#e5e7eb;
+    --muted:#94a3b8; --accent:#38bdf8; --admin:#f87171; --mod:#facc15; --user:#4ade80;
+    --gradient-start:#0ea5e9; --gradient-end:#6366f1; --success:#22c55e; --warning:#f59e0b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh; }
+.container { max-width:1200px; margin:0 auto; padding:20px; }
+header { text-align:center; padding:40px 20px; margin-bottom:30px; }
+h1 { font-size:2.2rem; color:var(--accent); margin-bottom:10px; }
+.subtitle { color:var(--muted); max-width:600px; margin:0 auto; }
+.nav-buttons { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:25px 0; }
+.nav-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600; font-size:0.9rem; transition:all 0.3s ease; border:2px solid transparent; }
+.nav-btn.primary { background:linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color:white; }
+.nav-btn.primary:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(14,165,233,0.3); }
+.nav-btn.secondary { background:var(--card); color:var(--text); border-color:var(--border); }
+.nav-btn.secondary:hover { border-color:var(--accent); background:rgba(56,189,248,0.1); }
+.nav-btn.active { border-color:var(--accent); background:rgba(56,189,248,0.15); }
+.page-indicator { display:flex; justify-content:center; gap:10px; margin:20px 0; }
+.page-dot { width:12px; height:12px; border-radius:50%; background:var(--border); transition:all 0.3s ease; cursor:pointer; text-decoration:none; }
+.page-dot:hover { background:var(--muted); }
+.page-dot.active { background:var(--accent); width:30px; border-radius:6px; }
+.section { margin-bottom:35px; }
+.section-title { color:var(--accent); font-size:1.3rem; margin-bottom:15px; padding-bottom:10px; border-bottom:2px solid var(--border); display:flex; align-items:center; gap:10px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:25px; margin-bottom:20px; transition:all 0.3s ease; }
+.card:hover { border-color:var(--accent); }
+.card-title { color:var(--accent); font-size:1.1rem; margin-bottom:12px; display:flex; align-items:center; gap:10px; }
+.card-desc { color:var(--muted); line-height:1.7; margin-bottom:15px; }
+.step { display:flex; gap:15px; margin-bottom:15px; }
+.step-number { width:32px; height:32px; background:linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.9rem; flex-shrink:0; }
+.step-content { flex:1; }
+.step-title { font-weight:600; margin-bottom:5px; }
+.step-desc { color:var(--muted); font-size:0.95rem; }
+code { background:rgba(56,189,248,0.1); padding:4px 10px; border-radius:6px; color:var(--accent); font-family:'Fira Code', 'Consolas', monospace; font-size:0.9rem; }
+.code-block { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:15px; margin:15px 0; font-family:'Fira Code', 'Consolas', monospace; font-size:0.9rem; overflow-x:auto; }
+.feature-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; }
+.feature-item { display:flex; align-items:flex-start; gap:12px; padding:15px; background:var(--bg); border-radius:8px; }
+.feature-icon { font-size:1.5rem; }
+.feature-text h4 { margin-bottom:5px; }
+.feature-text p { color:var(--muted); font-size:0.9rem; }
+.tip { background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:8px; padding:15px; margin:15px 0; }
+.tip-title { color:var(--success); font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.warning { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); border-radius:8px; padding:15px; margin:15px 0; }
+.warning-title { color:var(--warning); font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+footer { text-align:center; color:var(--muted); padding:30px 20px; border-top:1px solid var(--border); margin-top:30px; }
+@media (max-width: 768px) {
+    h1 { font-size:1.6rem; }
+    .nav-btn { padding:10px 14px; font-size:0.85rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🤖 Carl-bot Automod Guide</h1>
+        <p class="subtitle">Schuetze deinen Server automatisch vor Spam, unerwuenschten Links und mehr.</p>
+    </header>
+
+    <div class="page-indicator">
+        <a href="/" class="page-dot" title="Home"></a>
+        <a href="/commands" class="page-dot" title="Commands"></a>
+        <div class="page-dot active" title="Automod"></div>
+        <a href="/dashboard" class="page-dot" title="Dashboard"></a>
+    </div>
+
+    <nav class="nav-buttons">
+        <a href="/" class="nav-btn secondary">
+            <span>🏠</span> Home
+        </a>
+        <a href="/commands" class="nav-btn secondary">
+            <span>📋</span> Commands
+        </a>
+        <a href="/automod" class="nav-btn secondary active">
+            <span>🤖</span> Automod
+        </a>
+        <a href="/dashboard" class="nav-btn secondary">
+            <span>⚙️</span> Dashboard
+        </a>
+    </nav>
+
+    <div class="section">
+        <h2 class="section-title"><span>🚀</span> Schnellstart</h2>
+        <div class="card">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">Automod aktivieren</div>
+                    <div class="step-desc">Nutze <code>/automod server</code> um den Automod fuer deinen Server zu aktivieren.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">Whitelist einrichten</div>
+                    <div class="step-desc">Mit <code>/automod whitelist roles_or_channels</code> kannst du Rollen und Kanaele vom Automod ausnehmen.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">Dashboard konfigurieren</div>
+                    <div class="step-desc">Fuer detailliertere Einstellungen nutze das Dashboard unter carl.gg</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title"><span>🛡️</span> Automod Features</h2>
+        <div class="feature-grid">
+            <div class="feature-item">
+                <div class="feature-icon">🔗</div>
+                <div class="feature-text">
+                    <h4>Link-Filter</h4>
+                    <p>Blockiert unerlaubte Links und Discord-Einladungen automatisch.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">📢</div>
+                <div class="feature-text">
+                    <h4>Spam-Schutz</h4>
+                    <p>Erkennt und stoppt Spam, Wiederholungen und Mass-Mentions.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🔠</div>
+                <div class="feature-text">
+                    <h4>Caps-Filter</h4>
+                    <p>Begrenzt uebermessiges Grossschreiben in Nachrichten.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">🚫</div>
+                <div class="feature-text">
+                    <h4>Wort-Filter</h4>
+                    <p>Filtert verbotene Woerter und Phrasen automatisch.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">👤</div>
+                <div class="feature-text">
+                    <h4>Mention-Limit</h4>
+                    <p>Begrenzt die Anzahl an Mentions pro Nachricht.</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <div class="feature-icon">📎</div>
+                <div class="feature-text">
+                    <h4>Anhang-Filter</h4>
+                    <p>Kontrolliert welche Dateitypen hochgeladen werden duerfen.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title"><span>⚡</span> Wichtige Commands</h2>
+        <div class="card">
+            <div class="card-title">Server-Automod aktivieren</div>
+            <div class="code-block">/automod server</div>
+            <p class="card-desc">Aktiviert den Automod fuer den gesamten Server mit Standard-Einstellungen.</p>
+        </div>
+        <div class="card">
+            <div class="card-title">Whitelist verwalten</div>
+            <div class="code-block">/automod whitelist roles_or_channels</div>
+            <p class="card-desc">Fuegt Rollen oder Kanaele zur Whitelist hinzu. Diese werden vom Automod ignoriert.</p>
+        </div>
+        <div class="card">
+            <div class="card-title">Media-Only Kanaele</div>
+            <div class="code-block">/automod media channels</div>
+            <p class="card-desc">Definiert Kanaele, in denen nur Medien (Bilder, Videos) erlaubt sind.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title"><span>💡</span> Tipps & Best Practices</h2>
+
+        <div class="tip">
+            <div class="tip-title">✅ Tipp: Whitelist fuer Mods</div>
+            <p>Fuege immer deine Mod-Rollen zur Whitelist hinzu, damit sie nicht versehentlich vom Automod erfasst werden.</p>
+        </div>
+
+        <div class="tip">
+            <div class="tip-title">✅ Tipp: Teste in einem Testkanal</div>
+            <p>Erstelle einen privaten Testkanal um die Automod-Einstellungen zu testen, bevor du sie live schaltest.</p>
+        </div>
+
+        <div class="warning">
+            <div class="warning-title">⚠️ Achtung: Zu strenge Filter</div>
+            <p>Zu strenge Automod-Regeln koennen legitime Nutzer frustrieren. Finde die richtige Balance zwischen Sicherheit und Benutzerfreundlichkeit.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Carl-bot Automod Guide · Stand 2026</p>
+        <p style="margin-top:10px; font-size:0.85rem;">Seite 3 von 4</p>
+        <nav class="nav-buttons" style="margin-top:20px;">
+            <a href="/commands" class="nav-btn secondary">
+                <span>⬅️</span> Zurueck zu Commands
+            </a>
+            <a href="/dashboard" class="nav-btn primary">
+                <span>➡️</span> Weiter zum Dashboard
+            </a>
+        </nav>
+    </footer>
+</div>
+
+</body>
+</html>

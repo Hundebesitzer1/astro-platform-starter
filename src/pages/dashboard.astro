@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carl-bot Dashboard Setup</title>
+<style>
+:root {
+    --bg:#0f172a; --card:#020617; --border:#1e293b; --text:#e5e7eb;
+    --muted:#94a3b8; --accent:#38bdf8; --admin:#f87171; --mod:#facc15; --user:#4ade80;
+    --gradient-start:#0ea5e9; --gradient-end:#6366f1; --success:#22c55e; --warning:#f59e0b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background:var(--bg); color:var(--text); font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh; }
+.container { max-width:1200px; margin:0 auto; padding:20px; }
+header { text-align:center; padding:40px 20px; margin-bottom:30px; }
+h1 { font-size:2.2rem; color:var(--accent); margin-bottom:10px; }
+.subtitle { color:var(--muted); max-width:600px; margin:0 auto; }
+.nav-buttons { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:25px 0; }
+.nav-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600; font-size:0.9rem; transition:all 0.3s ease; border:2px solid transparent; }
+.nav-btn.primary { background:linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); color:white; }
+.nav-btn.primary:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(14,165,233,0.3); }
+.nav-btn.secondary { background:var(--card); color:var(--text); border-color:var(--border); }
+.nav-btn.secondary:hover { border-color:var(--accent); background:rgba(56,189,248,0.1); }
+.nav-btn.active { border-color:var(--accent); background:rgba(56,189,248,0.15); }
+.page-indicator { display:flex; justify-content:center; gap:10px; margin:20px 0; }
+.page-dot { width:12px; height:12px; border-radius:50%; background:var(--border); transition:all 0.3s ease; cursor:pointer; text-decoration:none; }
+.page-dot:hover { background:var(--muted); }
+.page-dot.active { background:var(--accent); width:30px; border-radius:6px; }
+.section { margin-bottom:35px; }
+.section-title { color:var(--accent); font-size:1.3rem; margin-bottom:15px; padding-bottom:10px; border-bottom:2px solid var(--border); display:flex; align-items:center; gap:10px; }
+.card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:25px; margin-bottom:20px; transition:all 0.3s ease; }
+.card:hover { border-color:var(--accent); }
+.card-title { color:var(--accent); font-size:1.1rem; margin-bottom:12px; display:flex; align-items:center; gap:10px; }
+.card-desc { color:var(--muted); line-height:1.7; margin-bottom:15px; }
+.step { display:flex; gap:15px; margin-bottom:15px; }
+.step-number { width:32px; height:32px; background:linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:0.9rem; flex-shrink:0; }
+.step-content { flex:1; }
+.step-title { font-weight:600; margin-bottom:5px; }
+.step-desc { color:var(--muted); font-size:0.95rem; }
+.dashboard-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; }
+.dashboard-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; transition:all 0.3s ease; }
+.dashboard-card:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+.dashboard-icon { font-size:2rem; margin-bottom:12px; }
+.dashboard-title { color:var(--accent); font-size:1rem; margin-bottom:8px; font-weight:600; }
+.dashboard-desc { color:var(--muted); font-size:0.9rem; line-height:1.5; }
+.external-link { display:inline-flex; align-items:center; gap:8px; padding:14px 24px; background:linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); border-radius:10px; text-decoration:none; color:white; font-weight:600; font-size:1rem; margin:20px 0; transition:all 0.3s ease; }
+.external-link:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(14,165,233,0.3); }
+.tip { background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:8px; padding:15px; margin:15px 0; }
+.tip-title { color:var(--success); font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+.checklist { list-style:none; margin:15px 0; }
+.checklist li { padding:10px 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+.checklist li:last-child { border-bottom:none; }
+.check { color:var(--success); font-size:1.2rem; }
+footer { text-align:center; color:var(--muted); padding:30px 20px; border-top:1px solid var(--border); margin-top:30px; }
+@media (max-width: 768px) {
+    h1 { font-size:1.6rem; }
+    .nav-btn { padding:10px 14px; font-size:0.85rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>⚙️ Carl-bot Dashboard Setup</h1>
+        <p class="subtitle">Konfiguriere Carl-bot komfortabel ueber das Web-Dashboard mit erweiterten Einstellungen.</p>
+    </header>
+
+    <div class="page-indicator">
+        <a href="/" class="page-dot" title="Home"></a>
+        <a href="/commands" class="page-dot" title="Commands"></a>
+        <a href="/automod" class="page-dot" title="Automod"></a>
+        <div class="page-dot active" title="Dashboard"></div>
+    </div>
+
+    <nav class="nav-buttons">
+        <a href="/" class="nav-btn secondary">
+            <span>🏠</span> Home
+        </a>
+        <a href="/commands" class="nav-btn secondary">
+            <span>📋</span> Commands
+        </a>
+        <a href="/automod" class="nav-btn secondary">
+            <span>🤖</span> Automod
+        </a>
+        <a href="/dashboard" class="nav-btn secondary active">
+            <span>⚙️</span> Dashboard
+        </a>
+    </nav>
+
+    <div style="text-align:center;">
+        <a href="https://carl.gg" target="_blank" rel="noopener" class="external-link">
+            <span>🌐</span> Carl-bot Dashboard oeffnen
+        </a>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title"><span>🚀</span> Erste Schritte</h2>
+        <div class="card">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">Mit Discord anmelden</div>
+                    <div class="step-desc">Besuche carl.gg und melde dich mit deinem Discord-Account an.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">Server auswaehlen</div>
+                    <div class="step-desc">Waehle den Server aus, den du konfigurieren moechtest.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">Bot einladen</div>
+                    <div class="step-desc">Falls noch nicht geschehen, lade Carl-bot auf deinen Server ein.</div>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <div class="step-title">Einstellungen anpassen</div>
+                    <div class="step-desc">Konfiguriere alle Features nach deinen Wuenschen.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title"><span>📊</span> Dashboard-Bereiche</h2>
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🛡️</div>
+                <h3 class="dashboard-title">Moderation</h3>
+                <p class="dashboard-desc">Konfiguriere Warn-Punkte, Auto-Strafen und Moderations-Logs.</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🎭</div>
+                <h3 class="dashboard-title">Reaction Roles</h3>
+                <p class="dashboard-desc">Erstelle Rollen-Menues mit Buttons oder Emoji-Reaktionen.</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🤖</div>
+                <h3 class="dashboard-title">Automod</h3>
+                <p class="dashboard-desc">Detaillierte Automod-Regeln mit Aktionen und Ausnahmen.</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📈</div>
+                <h3 class="dashboard-title">Leveling</h3>
+                <p class="dashboard-desc">XP-Multiplikatoren, Level-Rollen und Ranglisten-Karten.</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">👋</div>
+                <h3 class="dashboard-title">Willkommen</h3>
+                <p class="dashboard-desc">Begrüessungsnachrichten und Auto-Rollen fuer neue Mitglieder.</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📝</div>
+                <h3 class="dashboard-title">Logs</h3>
+                <p class="dashboard-desc">Konfiguriere Logging fuer Nachrichten, Mitglieder und mehr.</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">⭐</div>
+                <h3 class="dashboard-title">Starboard</h3>
+                <p class="dashboard-desc">Setze Stern-Limit und waehle den Starboard-Kanal.</p>
+            </div>
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🔧</div>
+                <h3 class="dashboard-title">Utility</h3>
+                <p class="dashboard-desc">Prefix, Sprache und allgemeine Bot-Einstellungen.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title"><span>✅</span> Setup-Checkliste</h2>
+        <div class="card">
+            <ul class="checklist">
+                <li><span class="check">☐</span> Carl-bot auf den Server eingeladen</li>
+                <li><span class="check">☐</span> Bot-Rolle ueber andere Rollen gezogen</li>
+                <li><span class="check">☐</span> Mod-Log Kanal eingerichtet</li>
+                <li><span class="check">☐</span> Willkommensnachricht konfiguriert</li>
+                <li><span class="check">☐</span> Automod-Regeln aktiviert</li>
+                <li><span class="check">☐</span> Reaction Roles erstellt</li>
+                <li><span class="check">☐</span> Level-System eingerichtet (optional)</li>
+                <li><span class="check">☐</span> Starboard aktiviert (optional)</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title"><span>💡</span> Tipps fuer das Dashboard</h2>
+
+        <div class="tip">
+            <div class="tip-title">✅ Tipp: Aenderungen speichern</div>
+            <p>Vergiss nicht, nach jeder Aenderung auf "Save" zu klicken. Nicht gespeicherte Aenderungen gehen verloren!</p>
+        </div>
+
+        <div class="tip">
+            <div class="tip-title">✅ Tipp: Preview-Funktion</div>
+            <p>Nutze die Preview-Funktion bei Embeds und Nachrichten, um das Ergebnis vor dem Speichern zu sehen.</p>
+        </div>
+
+        <div class="tip">
+            <div class="tip-title">✅ Tipp: Variables & Platzhalter</div>
+            <p>Verwende Variablen wie {'{user}'}, {'{server}'} und {'{channel}'} in Willkommensnachrichten fuer personalisierte Texte.</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>Carl-bot Dashboard Setup · Stand 2026</p>
+        <p style="margin-top:10px; font-size:0.85rem;">Seite 4 von 4</p>
+        <nav class="nav-buttons" style="margin-top:20px;">
+            <a href="/automod" class="nav-btn secondary">
+                <span>⬅️</span> Zurueck zu Automod
+            </a>
+            <a href="/" class="nav-btn primary">
+                <span>🏠</span> Zur Startseite
+            </a>
+        </nav>
+    </footer>
+</div>
+
+</body>
+</html>
